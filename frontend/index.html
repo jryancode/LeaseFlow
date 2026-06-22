@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeaseFlow AI — Leasing Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1d1a; --paper:#f6f4ee; --panel:#ffffff;
+    --line:#e3ded2; --muted:#6f6a5c;
+    --moss:#3f5e4a; --moss-soft:#e7efe7;
+    --clay:#b8643c; --clay-soft:#f4e6dd;
+    --gold:#c89b3c; --gold-soft:#f6edd6;
+    --slate:#3a4a5a; --slate-soft:#e6ecf1;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(26,29,26,.04), 0 8px 24px rgba(26,29,26,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);
+       font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+
+  /* ── Left: live channel simulator ── */
+  .channel{background:var(--ink);color:#eee;display:flex;flex-direction:column;
+           border-right:1px solid #000;position:sticky;top:0;height:100vh}
+  .channel-head{padding:20px 22px;border-bottom:1px solid #2c2f2c}
+  .brand{font-family:'Fraunces',serif;font-size:21px;font-weight:600;letter-spacing:-.01em;
+         display:flex;align-items:center;gap:9px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:#5fd38a;
+              box-shadow:0 0 0 4px rgba(95,211,138,.18)}
+  .brand small{font-family:'Inter';font-weight:400;color:#8a8a82;font-size:11px;
+               display:block;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+  .chan-tabs{display:flex;gap:6px;padding:14px 22px 0}
+  .chan-tab{flex:1;text-align:center;padding:8px;border-radius:8px 8px 0 0;font-size:12px;
+            font-weight:500;color:#8a8a82;cursor:pointer;border:1px solid transparent;
+            border-bottom:none;background:#202320}
+  .chan-tab.active{background:#f6f4ee;color:var(--ink)}
+  .thread{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px;
+          background:#f6f4ee;color:var(--ink)}
+  .bubble{max-width:84%;padding:10px 13px;border-radius:14px;font-size:13.5px;
+          box-shadow:var(--shadow);animation:rise .25s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bubble.user{align-self:flex-end;background:var(--moss);color:#fff;border-bottom-right-radius:4px}
+  .bubble.agent{align-self:flex-start;background:#fff;border:1px solid var(--line);
+                border-bottom-left-radius:4px}
+  .bubble .chips{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--slate-soft);
+        color:var(--slate);padding:2px 7px;border-radius:20px;border:1px solid #d4dde4}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#fff;
+          border:1px solid var(--line);border-radius:14px}
+  .typing span{width:6px;height:6px;border-radius:50%;background:#b7b2a4;animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .composer{padding:14px 18px;background:var(--ink);border-top:1px solid #2c2f2c;
+            display:flex;gap:9px}
+  .composer input{flex:1;background:#26291f;border:1px solid #3a3d33;color:#eee;
+                  border-radius:9px;padding:11px 13px;font-size:13.5px;font-family:inherit}
+  .composer input:focus{outline:none;border-color:var(--moss)}
+  .composer button{background:var(--moss);color:#fff;border:none;border-radius:9px;
+                   padding:0 16px;font-weight:600;cursor:pointer;font-size:13px}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 14px;background:var(--ink)}
+  .quick button{background:#202320;color:#c8c8c0;border:1px solid #34372f;border-radius:20px;
+                padding:6px 11px;font-size:11px;cursor:pointer}
+  .quick button:hover{border-color:var(--moss);color:#fff}
+
+  /* ── Right: ops board ── */
+  .board{padding:26px 30px 60px;overflow-y:auto}
+  .board-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+  .board-head h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;letter-spacing:-.02em}
+  .board-head p{color:var(--muted);font-size:13px;margin-top:2px}
+  .reset{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px;
+         font-size:12px;font-weight:500;cursor:pointer;color:var(--muted)}
+  .reset:hover{border-color:var(--clay);color:var(--clay)}
+
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+  .metric{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+          padding:15px 16px;box-shadow:var(--shadow)}
+  .metric .v{font-family:'Fraunces',serif;font-size:27px;font-weight:600;line-height:1}
+  .metric .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+             margin-top:7px}
+  .metric .tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--moss)}
+
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
+  .section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+                 color:var(--muted);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+  .section-title::before{content:"";width:14px;height:2px;background:var(--clay)}
+
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+       padding:11px;min-height:120px}
+  .col h4{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+          display:flex;justify-content:space-between;margin-bottom:9px}
+  .col h4 b{color:var(--ink);font-family:'JetBrains Mono',monospace}
+  .lead{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+        margin-bottom:7px;animation:rise .3s ease}
+  .lead .nm{font-weight:600;font-size:13px}
+  .lead .meta{font-size:11px;color:var(--muted);margin-top:2px}
+  .lead .score{float:right;font-family:'JetBrains Mono',monospace;font-size:10px;
+               background:var(--gold-soft);color:#9a7420;padding:1px 6px;border-radius:10px}
+  .stage-tour .lead{border-left:3px solid var(--moss)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+        padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+       border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .main{font-weight:500;font-size:13px}
+  .row .sub{font-size:11px;color:var(--muted)}
+  .pill{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.02em}
+  .pill.moss{background:var(--moss-soft);color:var(--moss)}
+  .pill.clay{background:var(--clay-soft);color:var(--clay)}
+  .pill.gold{background:var(--gold-soft);color:#9a7420}
+  .pill.slate{background:var(--slate-soft);color:var(--slate)}
+
+  .toollog{font-family:'JetBrains Mono',monospace;font-size:11px}
+  .toollog .t{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--line);color:var(--slate)}
+  .toollog .t .lat{color:var(--muted)}
+  .empty{color:var(--muted);font-size:12px;font-style:italic;padding:8px 0}
+
+  @media(max-width:1100px){.app{grid-template-columns:1fr}.channel{position:relative;height:auto}
+    .grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}
+    .pipeline{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT: live channel -->
+  <aside class="channel">
+    <div class="channel-head">
+      <div class="brand"><span class="dot"></span>LeaseFlow AI
+        <small>Oakwood Residences · Agent online</small></div>
+    </div>
+    <div class="chan-tabs">
+      <div class="chan-tab active" data-ch="sms">SMS</div>
+      <div class="chan-tab" data-ch="voice">Voice</div>
+      <div class="chan-tab" data-ch="chat">Web chat</div>
+    </div>
+    <div class="thread" id="thread"></div>
+    <div class="quick" id="quick"></div>
+    <div class="composer">
+      <input id="msg" placeholder="Text the leasing agent…" autocomplete="off">
+      <button onclick="send()">Send</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT: ops board -->
+  <main class="board">
+    <div class="board-head">
+      <div>
+        <h1>Leasing Operations</h1>
+        <p>One agent brain across SMS, voice & chat — supervised in real time.</p>
+      </div>
+      <button class="reset" onclick="resetDemo()">↻ Reset demo</button>
+    </div>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="section-title">Lead pipeline</div>
+    <div class="pipeline" id="pipeline"></div>
+
+    <div class="grid">
+      <div>
+        <div class="section-title">Tours scheduled</div>
+        <div class="card" id="tours"></div>
+        <div class="section-title">Maintenance work orders</div>
+        <div class="card" id="workorders"></div>
+      </div>
+      <div>
+        <div class="section-title">Agent tool activity (audit trail)</div>
+        <div class="card toollog" id="toollog"></div>
+        <div class="section-title">Available inventory</div>
+        <div class="card" id="units"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = location.origin;
+let phone = "+1555" + Math.floor(1000 + Math.random()*8999);
+let channel = "sms";
+
+const SCRIPTS = {
+  sms: ["Hi, is the 2BR on Oak St still available? Moving next month, I have a dog",
+        "My budget is about $3000", "Saturday morning works great",
+        "What's the pet policy?"],
+  voice:["(Caller) Hi, I'm calling about a 2 bedroom, do you have anything?",
+         "Budget around 3000, moving next month", "Sunday afternoon works"],
+  chat: ["Looking for a 1 bedroom under 2300", "Can I rent a second parking spot?",
+         "The AC in my unit isn't working"]
+};
+
+document.querySelectorAll('.chan-tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.chan-tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); channel=t.dataset.ch;
+  phone = "+1555" + Math.floor(1000 + Math.random()*8999);
+  document.getElementById('thread').innerHTML='';
+  renderQuick();
+});
+
+function renderQuick(){
+  const q=document.getElementById('quick'); q.innerHTML='';
+  SCRIPTS[channel].forEach(s=>{
+    const b=document.createElement('button');
+    b.textContent = s.length>34? s.slice(0,32)+'…':s;
+    b.title=s; b.onclick=()=>{document.getElementById('msg').value=s; send();};
+    q.appendChild(b);
+  });
+}
+
+function bubble(role, text, tools){
+  const t=document.getElementById('thread');
+  const d=document.createElement('div'); d.className='bubble '+role;
+  d.textContent=text;
+  if(tools && tools.length){
+    const c=document.createElement('div'); c.className='chips';
+    tools.forEach(x=>{const s=document.createElement('span');s.className='chip';
+      s.textContent='⚙ '+x.tool;c.appendChild(s);});
+    d.appendChild(c);
+  }
+  t.appendChild(d); t.scrollTop=t.scrollHeight;
+}
+function typing(on){
+  const t=document.getElementById('thread');
+  let el=document.getElementById('typing');
+  if(on && !el){el=document.createElement('div');el.id='typing';el.className='typing';
+    el.innerHTML='<span></span><span></span><span></span>';t.appendChild(el);
+    t.scrollTop=t.scrollHeight;}
+  if(!on && el)el.remove();
+}
+
+async function send(){
+  const input=document.getElementById('msg'); const text=input.value.trim();
+  if(!text) return; input.value='';
+  bubble('user', text);
+  typing(true);
+  const r=await fetch(API+'/api/message',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({channel, phone, text})});
+  const data=await r.json();
+  await new Promise(res=>setTimeout(res, 550)); // feel natural
+  typing(false);
+  bubble('agent', data.reply, data.tools);
+  loadDashboard();
+}
+
+async function resetDemo(){
+  await fetch(API+'/api/seed/reset',{method:'POST'});
+  document.getElementById('thread').innerHTML='';
+  phone = "+1555" + Math.floor(1000 + Math.random()*8999);
+  loadDashboard();
+}
+
+function stageCol(title, key, leads){
+  const items = (leads[key]||[]).map(l=>`
+    <div class="lead">
+      <span class="score">${l.score||0}</span>
+      <div class="nm">${l.name|| (l.phone? l.phone : 'New lead')}</div>
+      <div class="meta">${[l.beds_wanted?l.beds_wanted+'BR':'',
+        l.budget?'$'+l.budget:'', l.has_pets?'🐾':'',
+        l.channel].filter(Boolean).join(' · ')}</div>
+    </div>`).join('') || '<div class="empty">—</div>';
+  return `<div class="col stage-${key}"><h4>${title}<b>${(leads[key]||[]).length}</b></h4>${items}</div>`;
+}
+
+async function loadDashboard(){
+  const d=await (await fetch(API+'/api/dashboard')).json();
+  const m=d.metrics;
+  document.getElementById('metrics').innerHTML=`
+    ${metric(m.total_leads,'Leads')}
+    ${metric(m.tours_booked,'Tours booked')}
+    ${metric(m.open_work_orders,'Open work orders')}
+    ${metric(m.tool_calls,'Tool calls')}
+    ${metric(m.avg_tool_latency_ms+'ms','Avg tool latency','provider: '+m.provider)}`;
+
+  document.getElementById('pipeline').innerHTML=
+    stageCol('New','new',d.pipeline)+
+    stageCol('Qualifying','qualifying',d.pipeline)+
+    stageCol('Qualified','qualified',d.pipeline)+
+    stageCol('Tour scheduled','tour_scheduled',d.pipeline);
+
+  document.getElementById('tours').innerHTML = d.tours.length? d.tours.map(t=>`
+    <div class="row"><div><div class="main">${t.unit_label}</div>
+      <div class="sub">${t.lead_name||'Lead'} · ${t.slot}</div></div>
+      <span class="pill moss">scheduled</span></div>`).join('')
+    : '<div class="empty">No tours yet — book one from the chat →</div>';
+
+  document.getElementById('workorders').innerHTML = d.work_orders.length? d.work_orders.map(w=>`
+    <div class="row"><div><div class="main">${w.category} · ${w.unit_label||'—'}</div>
+      <div class="sub">${w.summary.slice(0,46)}</div></div>
+      <span class="pill ${w.urgency==='emergency'?'clay':'gold'}">${w.urgency}</span></div>`).join('')
+    : '<div class="empty">No open requests</div>';
+
+  document.getElementById('toollog').innerHTML = d.tool_calls.length? d.tool_calls.map(t=>`
+    <div class="t"><span>⚙ ${t.tool}</span><span class="lat">${t.latency_ms}ms</span></div>`).join('')
+    : '<div class="empty">Tools the agent calls will stream here</div>';
+
+  document.getElementById('units').innerHTML = d.units.filter(u=>u.status==='available').map(u=>`
+    <div class="row"><div><div class="main">${u.unit_label}</div>
+      <div class="sub">${u.beds}BR/${u.baths}BA · avail ${u.available_on}</div></div>
+      <div style="text-align:right"><div class="main">$${u.rent}</div>
+      <span class="pill ${u.pets_allowed?'moss':'slate'}">${u.pets_allowed?'pets ok':'no pets'}</span></div></div>`).join('');
+}
+function metric(v,l,tag){return `<div class="metric"><div class="v">${v}</div>
+  <div class="l">${l}</div>${tag?'<div class="tag">'+tag+'</div>':''}</div>`;}
+
+renderQuick(); loadDashboard();
+</script>
+</body>
+</html>

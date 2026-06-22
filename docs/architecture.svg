@@ -1,0 +1,96 @@
+<svg viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+  <defs>
+    <style>
+      .box{fill:#fff;stroke:#d8d2c4;stroke-width:1.5;rx:10}
+      .lbl{font-size:13px;font-weight:600;fill:#1a1d1a}
+      .sub{font-size:10.5px;fill:#6f6a5c}
+      .grp{font-size:11px;font-weight:700;fill:#b8643c;letter-spacing:.08em}
+      .moss{fill:#3f5e4a}
+      .arrow{stroke:#8c8678;stroke-width:1.4;fill:none;marker-end:url(#a)}
+    </style>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8c8678"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="560" fill="#f6f4ee"/>
+  <text x="34" y="40" font-size="20" font-weight="700" fill="#1a1d1a">LeaseFlow AI — System Architecture</text>
+  <text x="34" y="60" class="sub">One channel-agnostic agent brain · MCP tool layer as the integration boundary</text>
+
+  <!-- Channels -->
+  <text x="60" y="100" class="grp">CHANNELS</text>
+  <rect class="box" x="40" y="112" width="150" height="44" rx="10"/>
+  <text x="56" y="132" class="lbl">SMS / WhatsApp</text><text x="56" y="148" class="sub">Twilio webhook</text>
+  <rect class="box" x="40" y="166" width="150" height="44" rx="10"/>
+  <text x="56" y="186" class="lbl">Voice</text><text x="56" y="202" class="sub">Twilio · STT · ElevenLabs</text>
+  <rect class="box" x="40" y="220" width="150" height="44" rx="10"/>
+  <text x="56" y="240" class="lbl">Web chat widget</text><text x="56" y="256" class="sub">embeddable</text>
+
+  <!-- Backend -->
+  <text x="300" y="100" class="grp">BACKEND · FastAPI</text>
+  <rect class="box" x="280" y="112" width="200" height="152" rx="10"/>
+  <rect x="298" y="128" width="164" height="40" rx="7" fill="#e7efe7" stroke="#3f5e4a"/>
+  <text x="312" y="146" class="lbl moss">Agent loop</text><text x="312" y="160" class="sub">OpenAI · Claude · local sim</text>
+  <rect x="298" y="176" width="164" height="34" rx="7" fill="#fff" stroke="#d8d2c4"/>
+  <text x="312" y="197" class="sub">Channel adapters → 1 schema</text>
+  <rect x="298" y="218" width="164" height="34" rx="7" fill="#fff" stroke="#d8d2c4"/>
+  <text x="312" y="239" class="sub">Audit + tool-call logging</text>
+
+  <!-- MCP tools -->
+  <text x="560" y="100" class="grp">MCP TOOL LAYER</text>
+  <rect class="box" x="540" y="112" width="180" height="152" rx="10"/>
+  <text x="556" y="134" class="sub">check_availability</text>
+  <text x="556" y="154" class="sub">book_tour</text>
+  <text x="556" y="174" class="sub">search_knowledge (RAG)</text>
+  <text x="556" y="194" class="sub">create_work_order</text>
+  <text x="556" y="214" class="sub">update_lead</text>
+  <text x="556" y="244" class="sub" font-style="italic">↳ swap in CRM / calendar here</text>
+
+  <!-- Data -->
+  <text x="790" y="100" class="grp">DATA</text>
+  <rect class="box" x="770" y="112" width="170" height="92" rx="10"/>
+  <text x="786" y="134" class="lbl">PostgreSQL / Supabase</text>
+  <text x="786" y="152" class="sub">units · leads · convos</text>
+  <text x="786" y="168" class="sub">tours · work_orders</text>
+  <text x="786" y="184" class="sub">(SQLite locally)</text>
+  <rect class="box" x="770" y="214" width="170" height="50" rx="10"/>
+  <text x="786" y="236" class="lbl">Vector store</text>
+  <text x="786" y="252" class="sub">pgvector · lease docs RAG</text>
+
+  <!-- Lower band -->
+  <text x="60" y="330" class="grp">WORKFLOWS</text>
+  <rect class="box" x="40" y="342" width="200" height="58" rx="10"/>
+  <text x="56" y="364" class="lbl">n8n automation</text>
+  <text x="56" y="382" class="sub">follow-ups · email · re-engage</text>
+
+  <text x="300" y="330" class="grp">AUTH / TENANCY</text>
+  <rect class="box" x="280" y="342" width="200" height="58" rx="10"/>
+  <text x="296" y="364" class="lbl">Supabase Auth + RLS</text>
+  <text x="296" y="382" class="sub">roles: admin · agent · VA</text>
+
+  <text x="560" y="330" class="grp">OBSERVABILITY</text>
+  <rect class="box" x="540" y="342" width="180" height="58" rx="10"/>
+  <text x="556" y="364" class="lbl">Langfuse · Sentry</text>
+  <text x="556" y="382" class="sub">cost · latency · traces</text>
+
+  <text x="790" y="330" class="grp">INFRA</text>
+  <rect class="box" x="770" y="342" width="170" height="58" rx="10"/>
+  <text x="786" y="364" class="lbl">Docker · VPS</text>
+  <text x="786" y="382" class="sub">Cloudflare Tunnel (TLS)</text>
+
+  <!-- Dashboard -->
+  <rect class="box" x="280" y="430" width="440" height="56" rx="10" fill="#1a1d1a" stroke="#1a1d1a"/>
+  <text x="300" y="452" class="lbl" fill="#fff">Ops Dashboard (Next.js)</text>
+  <text x="300" y="470" class="sub" fill="#b7b2a4">pipeline · tours · work orders · live audit trail · human takeover</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M190 156 L278 175"/>
+  <path class="arrow" d="M190 188 L278 188"/>
+  <path class="arrow" d="M190 240 L278 205"/>
+  <path class="arrow" d="M480 188 L538 188"/>
+  <path class="arrow" d="M720 165 L768 158"/>
+  <path class="arrow" d="M720 200 L768 235"/>
+  <path class="arrow" d="M380 264 L420 340" stroke-dasharray="3 3"/>
+  <path class="arrow" d="M500 458 L482 458"/>
+  <path class="arrow" d="M720 458 L740 458"/>
+</svg>

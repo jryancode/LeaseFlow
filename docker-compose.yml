@@ -1,0 +1,22 @@
+services:
+  leaseflow:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - LEASEFLOW_PROVIDER=${LEASEFLOW_PROVIDER:-local}
+      - LEASEFLOW_MODEL=${LEASEFLOW_MODEL:-gpt-4o-mini}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  # In production, a Cloudflare Tunnel sidecar exposes the service over TLS
+  # without opening any inbound ports on the VPS:
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   command: tunnel run
+  #   environment:
+  #     - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+  #   restart: unless-stopped
